@@ -1,5 +1,5 @@
 -- ============================================================
--- ROBLOX МЕНЮ ТОЧЕК (МАКСИМУМ 1 ТОЧКА + БИНДЫ I и X)
+-- ROBLOX МЕНЮ ТОЧЕК (БЕСКОНЕЧНЫЕ ТОЧКИ + БИНДЫ I и X)
 -- ============================================================
 
 local Players = game:GetService("Players")
@@ -55,7 +55,7 @@ local function fullUnload()
     _G.renamePoint = nil
     _G.fullUnload = nil
     _G.refreshList = nil
-    _G.savedCoords = nil
+    -- Оставляем таблицу точек, но при желании ее тоже можно обнулить: _G.savedCoords = nil
     _G._coordSaverEvents = nil
     
     print("=== FULL UNLOAD ЗАВЕРШЁН ===")
@@ -150,7 +150,7 @@ local function getTextInput(defaultText, callback)
     textBox:CaptureFocus()
 end
 
--- === ФУНКЦИЯ СОЗДАНИЯ ТОЧКИ (МАКСИМУМ 1) ===
+-- === ФУНКЦИЯ СОЗДАНИЯ ТОЧКИ (БЕСКОНЕЧНО) ===
 local function createPoint()
     local character = LocalPlayer.Character
     if not character then
@@ -164,11 +164,9 @@ local function createPoint()
         return
     end
     
-    -- ОГРАНИЧЕНИЕ НА 1 ТОЧКУ: очищаем таблицу перед созданием новой
-    _G.savedCoords = {} 
-    
     local pos = hrp.Position
-    local defaultName = "Единственная точка"
+    local idx = #_G.savedCoords + 1
+    local defaultName = "Точка #" .. idx
     
     local coords = {
         X = math.floor(pos.X * 100 + 0.5) / 100,
@@ -180,8 +178,8 @@ local function createPoint()
     getTextInput(defaultName, function(newName)
         coords.name = newName or defaultName
         table.insert(_G.savedCoords, coords)
-        print(string.format("[СОЗДАНА] %s: X=%.2f Y=%.2f Z=%.2f", 
-            coords.name, coords.X, coords.Y, coords.Z))
+        print(string.format("[СОЗДАНА #%d] %s: X=%.2f Y=%.2f Z=%.2f", 
+            #_G.savedCoords, coords.name, coords.X, coords.Y, coords.Z))
         if _G.refreshList then _G.refreshList() end
     end)
 end
@@ -194,7 +192,7 @@ local function renamePoint(index)
     getTextInput(data.name, function(newName)
         if newName and #newName > 0 then
             data.name = newName
-            print(string.format("[ПЕРЕИМЕНОВАНО] → %s", newName))
+            print(string.format("[ПЕРЕИМЕНОВАНО #%d] → %s", index, newName))
             if _G.refreshList then _G.refreshList() end
         end
     end)
@@ -223,8 +221,8 @@ local function teleportToPoint(index)
     
     if humanoid then humanoid.AutoRotate = true end
     
-    print(string.format("[ТЕЛЕПОРТ] %s → X=%.2f Y=%.2f Z=%.2f", 
-        data.name, data.X, data.Y, data.Z))
+    print(string.format("[ТЕЛЕПОРТ #%d] %s → X=%.2f Y=%.2f Z=%.2f", 
+        index, data.name, data.X, data.Y, data.Z))
 end
 
 -- === ФУНКЦИЯ УДАЛЕНИЯ ТОЧКИ ===
@@ -253,10 +251,11 @@ local function createMainMenu()
     mainFrame = Instance.new("Frame")
     mainFrame.Name = "MainMenu"
     mainFrame.Parent = gui
-    mainFrame.Size = UDim2.new(0, 520, 0, 200) -- Уменьшен размер, т.к. точка всего одна
-    mainFrame.Position = UDim2.new(0.5, -260, 0.5, -100)
+    mainFrame.Size = UDim2.new(0, 520, 0, 550) -- Возвращен большой размер для бесконечных точек
+    mainFrame.Position = UDim2.new(0.5, -260, 0.5, -275)
     mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
     mainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    mainFrame.BackgroundTransparency = 0.05
     mainFrame.BorderSizePixel = 3
     mainFrame.BorderColor3 = Color3.fromRGB(100, 149, 237)
     mainFrame.ClipsDescendants = true
@@ -273,7 +272,7 @@ local function createMainMenu()
     titleText.Size = UDim2.new(0.85, 0, 1, 0)
     titleText.Position = UDim2.new(0, 10, 0, 0)
     titleText.BackgroundTransparency = 1
-    titleText.Text = "📍 ТОЧКА (I - Меню, X - Unload)"
+    titleText.Text = "📍 ТОЧКИ (I - Меню, X - Unload)"
     titleText.TextColor3 = Color3.fromRGB(255, 255, 255)
     titleText.TextScaled = true
     titleText.TextXAlignment = Enum.TextXAlignment.Left
@@ -306,7 +305,7 @@ local function createMainMenu()
     createBtn.Size = UDim2.new(0, 200, 0, 35)
     createBtn.Position = UDim2.new(0.5, -100, 0.5, -17.5)
     createBtn.BackgroundColor3 = Color3.fromRGB(34, 139, 34)
-    createBtn.Text = "➕ ПЕРЕЗАПИСАТЬ ТОЧКУ"
+    createBtn.Text = "➕ СОЗДАТЬ ТОЧКУ"
     createBtn.TextColor3 = Color3.new(1,1,1)
     createBtn.TextScaled = true
     createBtn.Font = Enum.Font.SourceSansBold
@@ -392,7 +391,7 @@ function _G.refreshList()
         nameBtn.Size = UDim2.new(0, 190, 1, 0)
         nameBtn.Position = UDim2.new(0, 45, 0, 0)
         nameBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
-        nameBtn.Text = data.name or "Точка"
+        nameBtn.Text = data.name or "Точка #" .. i
         nameBtn.TextColor3 = Color3.fromRGB(255, 215, 0)
         nameBtn.TextScaled = true
         nameBtn.Font = Enum.Font.SourceSansBold
@@ -454,7 +453,7 @@ _G.fullUnload = fullUnload
 if _G.refreshList then _G.refreshList() end
 
 print("========================================")
-print("✅ МЕНЮ ГОТОВО К РАБОТЕ (ОДНА ТОЧКА)")
+print("✅ МЕНЮ ГОТОВО К РАБОТЕ (БЕСКОНЕЧНЫЕ ТОЧКИ)")
 print("========================================")
 print("📌 Нажмите 'I' для скрытия/показа меню")
 print("📌 Нажмите 'X' для полной выгрузки (Unload)")
