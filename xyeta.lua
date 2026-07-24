@@ -272,7 +272,7 @@ local function createMainMenu()
     titleText.Size = UDim2.new(0.85, 0, 1, 0)
     titleText.Position = UDim2.new(0, 10, 0, 0)
     titleText.BackgroundTransparency = 1
-    titleText.Text = "📍 ТОЧКИ (I - Меню, X - Unload)"
+    titleText.Text = "📍 ТОЧКИ (F - Меню, X - Unload)"
     titleText.TextColor3 = Color3.fromRGB(255, 255, 255)
     titleText.TextScaled = true
     titleText.TextXAlignment = Enum.TextXAlignment.Left
@@ -426,11 +426,11 @@ function _G.refreshList()
     listFrame.CanvasSize = UDim2.new(0, 0, 0, #_G.savedCoords * 44 + 10)
 end
 
--- === БИНДЫ КЛАВИШ (I - Меню, X - Unload) ===
+-- === БИНДЫ КЛАВИШ (M - Меню, X - Unload) ===
 addEvent(UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if gameProcessed then return end
     
-    if input.KeyCode == Enum.KeyCode.I then
+    if input.KeyCode == Enum.KeyCode.F then
         if _G.toggleMenu then _G.toggleMenu() end
     elseif input.KeyCode == Enum.KeyCode.X then
         if _G.fullUnload then _G.fullUnload() end
@@ -455,6 +455,6 @@ if _G.refreshList then _G.refreshList() end
 print("========================================")
 print("✅ МЕНЮ ГОТОВО К РАБОТЕ (БЕСКОНЕЧНЫЕ ТОЧКИ)")
 print("========================================")
-print("📌 Нажмите 'I' для скрытия/показа меню")
+print("📌 Нажмите 'F' для скрытия/показа меню")
 print("📌 Нажмите 'X' для полной выгрузки (Unload)")
 print("========================================")
